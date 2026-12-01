@@ -1,6 +1,6 @@
 import { BEDS, COTTAGE, MARKET, SEASONS, TOOLS, SEED_ROWS, SEED_PANEL,
   SELL_BUTTON, SLEEP_BUTTON, PLOT_WIDTH, PLOT_HEIGHT } from './config.js';
-import { CROPS, CROP_IDS, stage } from './crops.js';
+import { CROPS, CROP_IDS, seedPrice, stage } from './crops.js';
 import { dayOf, seasonOf, gradeOf, scoreOf } from './calendar.js';
 import { forecast } from './weather.js';
 import { nearestPlot } from './gardener.js';
@@ -280,13 +280,14 @@ function rail(c, state) {
     box(c, 719, y, 218, 145, i ? '#e8d4a7' : '#f2deb1', 6);
     box(c, 719, y, 218, 36, i ? '#ddc394' : '#e6c896', 6);
     label(c, i ? 'HARVEST BASKET' : 'SEED POUCH', 733, y + 18, 16, ink, { serif: true });
-    label(c, i ? 'QTY' : 'PICK', 921, y + 18, 9, '#705641', { align: 'right' });
+    label(c, i ? 'QTY' : 'CLICK TO BUY', 921, y + 18, 9, '#705641', { align: 'right' });
     const counts = i ? state.inventory.basket : state.inventory.seeds;
     for (const [row, id] of CROP_IDS.entries()) {
       const baseline = (i ? 341 : SEED_ROWS.y) + row * 26 + 10;
       if (!i && state.crop === id) box(c, 726, baseline - 10, 203, 22, '#d4b47f', 4);
       cropArt(c, id, 'mature', 745, baseline + 4, 0.55);
       label(c, CROPS[id].name, 764, baseline, 13);
+      if (!i) label(c, 'BUY ' + seedPrice(id) + 'c', 883, baseline, 10, '#705641', { align: 'right' });
       label(c, String(counts[id]), 920, baseline, 14, ink, { align: 'right' });
     }
   }
@@ -322,15 +323,15 @@ function seedPanel(c, state) {
   box(c, x + 3, y + 4, w, h, '#382d2566', 7);
   box(c, x, y, w, h, '#fae5b8', 7);
   box(c, x, y, w, 36, '#e4c491', 7);
-  label(c, 'Choose a seed', x + 13, y + 18, 17, ink, { serif: true });
-  label(c, 'DAYS     SALE', x + w - 13, y + 19, 10, ink, { align: 'right' });
+  label(c, 'Seeds', x + 13, y + 18, 17, ink, { serif: true });
+  label(c, 'CLICK OR ENTER TO BUY', x + w - 13, y + 19, 10, ink, { align: 'right' });
   for (const [index, id] of CROP_IDS.entries()) {
     const row = firstRow + index * rowHeight;
     if (state.crop === id) box(c, x + 6, row, w - 12, 21, '#d9bc80', 4);
     cropArt(c, id, 'mature', x + 22, row + 15, 0.48);
     label(c, CROPS[id].name, x + 41, row + 11, 12);
-    label(c, CROPS[id].days + ' d', x + 218, row + 11, 12);
-    label(c, CROPS[id].price + ' c', x + w - 14, row + 11, 12, ink, { align: 'right' });
+    label(c, CROPS[id].days + 'd · sell ' + CROPS[id].price + 'c · buy ' + seedPrice(id) + 'c',
+      x + w - 14, row + 11, 11, ink, { align: 'right' });
   }
 }
 
@@ -367,12 +368,11 @@ function result(c, state) {
       cropArt(c, id, 'mature', x, 278, 0.54);
       label(c, '×' + harvest[id], x, 298, 11, ink, { align: 'center' });
     }
-    // The plaque must add up: for the final festival show the season-spanning
-    // totals, so Coins + Variety + Pumpkin equals the Score beside them.
-    const variety = overlay.final
-      ? state.festivals.reduce((sum, item) => sum + item.variety, 0) : festival.variety;
-    const pumpkins = overlay.final
-      ? state.festivals.reduce((sum, item) => sum + item.pumpkins, 0) : festival.pumpkins;
+    // The plaque must add up on EVERY festival, not just the final one:
+    // always show the cumulative bonus totals, so Coins + Variety + Pumpkin
+    // equals the Score beside them (Astra v2 review finding).
+    const variety = state.festivals.reduce((sum, item) => sum + item.variety, 0);
+    const pumpkins = state.festivals.reduce((sum, item) => sum + item.pumpkins, 0);
     label(c, 'Coins  ' + state.inventory.coins, 183, 321, 13);
     label(c, 'Variety bonus  +' + variety, 183, 343, 13);
     label(c, 'Pumpkin bonus  +' + pumpkins, 183, 365, 13);

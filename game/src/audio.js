@@ -8,7 +8,7 @@ export function blip(action) {
     const oscillator = context.createOscillator();
     const volume = context.createGain();
     const now = context.currentTime;
-    const [from, to] = { plant: [330, 470], water: [730, 380], harvest: [480, 770] }[action];
+    const [from, to] = { plant: [330, 470], water: [730, 380], harvest: [480, 770], error: [260, 140] }[action];
     oscillator.type = 'sine';
     oscillator.frequency.setValueAtTime(from, now);
     oscillator.frequency.exponentialRampToValueAtTime(to, now + 0.12);

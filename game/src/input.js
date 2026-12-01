@@ -1,7 +1,7 @@
 import { COTTAGE, MARKET, PLOT_WIDTH, PLOT_HEIGHT, SEED_ROWS, SEED_PANEL,
   SELL_BUTTON, SLEEP_BUTTON, TOOLS, WIDTH, HEIGHT, contains } from './config.js';
 import { continueDay, sleep } from './calendar.js';
-import { selectCrop, sell, tend } from './actions.js';
+import { buySeed, selectCrop, sell, tend } from './actions.js';
 import { CROP_IDS } from './crops.js';
 import { nearestPlot } from './gardener.js';
 import { blip } from './audio.js';
@@ -9,6 +9,9 @@ import { blip } from './audio.js';
 export function bindInput(canvas, state, keys, onRestart = () => {}) {
   const moveKeys = ['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright'];
   const use = plot => blip(tend(state, plot));
+  const buy = id => {
+    if (!buySeed(state, id)) blip('error');
+  };
   const setTool = index => {
     state.tool = index;
     state.seedPanel = index === 0;
@@ -25,6 +28,7 @@ export function bindInput(canvas, state, keys, onRestart = () => {}) {
       return;
     }
     if (key === 'escape') state.seedPanel = false;
+    if (key === 'enter' && state.seedPanel) buy(state.crop);
     if (key === 'q') setTool((state.tool + 1) % TOOLS.length);
     if (['1', '2', '3'].includes(key)) setTool(Number(key) - 1);
     if (key === 'r') {
@@ -64,7 +68,7 @@ export function bindInput(canvas, state, keys, onRestart = () => {}) {
             w: SEED_PANEL.w, h: SEED_PANEL.rowHeight,
           }, x, y))) {
         selectCrop(state, id);
-        state.seedPanel = false;
+        buy(id);
         return;
       }
     }

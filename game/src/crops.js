@@ -6,6 +6,8 @@ export const CROPS = {
 };
 export const CROP_IDS = Object.keys(CROPS);
 
+export const seedPrice = id => CROPS[id].price + 2;
+
 export function stage(plant) {
   if (!plant) return 'empty';
   if (plant.age >= CROPS[plant.id].days) return 'mature';

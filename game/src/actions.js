@@ -1,5 +1,5 @@
 import { DAYS, SEASONS } from './config.js';
-import { CROPS, stage } from './crops.js';
+import { CROPS, seedPrice, stage } from './crops.js';
 import { dayOf } from './calendar.js';
 import { sellBasket } from './inventory.js';
 
@@ -54,4 +54,19 @@ export function selectCrop(state, id) {
   state.tool = 0;
   const crop = CROPS[id];
   state.message = crop.name + ' selected  ·  ' + crop.days + ' days to mature';
+}
+
+export function buySeed(state, id) {
+  if (state.overlay) return false;
+  const { inventory } = state;
+  const price = seedPrice(id);
+  const { name } = CROPS[id];
+  if (inventory.coins < price) {
+    state.message = 'Not enough coins to buy ' + name + ' seeds.';
+    return false;
+  }
+  inventory.coins -= price;
+  inventory.seeds[id]++;
+  state.message = 'Bought 1 ' + name + ' seed for ' + price + ' coins.';
+  return true;
 }
