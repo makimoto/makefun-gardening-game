@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #252b24; color: #f6e8c5; }
+main { display: grid; min-height: 100vh; place-items: center; }
+canvas {
+  display: block;
+  width: min(100vw, 160vh);
+  height: auto;
+  touch-action: none;
+  outline: none;
+  box-shadow: 0 14px 70px #10160f99;
+}
+canvas:focus-visible { outline: 2px solid #f3cf79; outline-offset: -2px; }

@@ -1,0 +1,90 @@
+import { makeGarden } from './garden.js';
+import { continueDay, sleep } from './calendar.js';
+import { selectCrop, sell, tend } from './actions.js';
+
+const scenes = {
+  cover: 'Spring watering',
+  planting: 'Summer sowing',
+  rain: 'Summer rain harvest',
+  festival: 'Autumn festival',
+};
+
+export function replayShot(name, seed) {
+  if (!Object.hasOwn(scenes, name)) return null;
+  const state = makeGarden(seed);
+  function act(index, tool) {
+    const plot = state.plots[index];
+    state.tool = tool;
+    state.player.x = plot.x - 39;
+    state.player.y = plot.y + 23;
+    state.player.dx = 1;
+    state.player.dy = -0.4;
+    if (!tend(state, plot)) throw new Error('Shot replay: ' + state.message);
+  }
+  function plant(id, ...indices) {
+    selectCrop(state, id);
+    for (const index of indices) act(index, 0);
+  }
+  function until(date) {
+    while (state.date < date) {
+      for (const [index, plot] of state.plots.entries()) {
+        if (plot.plant && plot.moisture < 3) act(index, 1);
+      }
+      sleep(state);
+      continueDay(state);
+    }
+  }
+  function harvest(...indices) {
+    for (const index of indices) act(index, 2);
+  }
+  plant('radish', 0, 1, 3, 6, 13);
+  plant('tomato', 7, 8, 9, 14, 15);
+  plant('herb', 12, 16, 18, 19, 22);
+  until(3);
+  harvest(0, 6);
+  sell(state);
+  harvest(13);
+  plant('pumpkin', 2, 10, 20, 21);
+  until(5);
+  harvest(12, 18, 22);
+  if (name === 'cover') {
+    plant('radish', 0, 4, 17);
+    act(14, 1);
+  } else {
+    until(13);
+    harvest(1, 3, 7, 9, 15, 16, 19, 20);
+    sell(state);
+    until(14);
+    plant('tomato', 1, 3, 6, 15);
+    plant('herb', 0, 5, 7, 17, 23);
+    if (name === 'planting') {
+      until(15);
+      plant('pumpkin', 13);
+      state.seedPanel = true;
+    } else {
+      until(22);
+      harvest(6);
+      if (name === 'festival') {
+        harvest(0, 1, 3, 5, 7, 8, 10, 12, 14, 15, 17, 18, 22, 23);
+        sell(state);
+        until(27);
+        harvest(0, 5, 7, 16, 17, 23);
+        sell(state);
+        until(28);
+        plant('radish', 0, 3, 6, 9);
+        plant('tomato', 4, 7, 15);
+        plant('herb', 12, 16, 18);
+        plant('pumpkin', 5, 11, 20, 23);
+        until(38);
+        harvest(0, 3, 4, 6, 7, 9, 12, 15, 16, 18, 20);
+        sell(state);
+        plant('radish', 0, 3, 6, 9);
+        until(41);
+        harvest(6, 12);
+        sleep(state);
+      }
+    }
+  }
+  state.frozen = true;
+  return { state, title: 'Season Ledger · ' + scenes[name] };
+}
