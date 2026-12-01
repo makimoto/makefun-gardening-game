@@ -67,13 +67,20 @@ export function replayShot(name, seed) {
     if (name === 'planting') {
       state.seedPanel = true;
     } else {
+      // Mid-season beat: sell a herb cut and sow radish, so coins, score and
+      // pouch counts visibly move between the planting and rain frames
+      // (AWS Quick review: identical numbers across 7 days read as staged).
+      until(19);
+      harvest(5, 23);
+      sell(state);
+      plant('radish', 4, 20);
       until(22);
       harvest(6);
       if (name === 'festival') {
-        harvest(0, 1, 3, 5, 7, 8, 10, 12, 14, 15, 17, 18, 22, 23);
+        harvest(0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 15, 17, 18, 20, 22, 23);
         sell(state);
         until(27);
-        harvest(0, 5, 7, 16, 17, 23);
+        harvest(0, 7, 16, 17);
         sell(state);
         until(28);
         plant('radish', 0, 3, 6, 9);

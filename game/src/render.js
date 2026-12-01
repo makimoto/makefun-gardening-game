@@ -126,8 +126,8 @@ function cropArt(c, id, form, x, y, size = 1) {
         line(c, [[-17, 2], [-13, -3], [0, -1], [13, -4], [18, -1]], '#99ab5a', 2);
         oval(c, -12, -4, 7, 4, leaf, -0.6);
         oval(c, 12, -6, 7, 4, leaf, 0.5);
-        const radius = form === 'mature' ? 13 : 6;
-        oval(c, 0, 0, radius, radius * 0.69, form === 'mature' ? '#d97839' : '#a8ab54');
+        const radius = form === 'mature' ? 13 : 8;
+        oval(c, 0, 0, radius, radius * 0.69, form === 'mature' ? '#d97839' : '#b5a04e');
         oval(c, 0, 0, radius * 0.61, radius * 0.71, form === 'mature' ? color : '#c0bd66');
         line(c, [[0, -radius * 0.58], [2, -radius * 0.85]], '#46603c', 2);
       } else if (id === 'herb') {
