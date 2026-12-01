@@ -8,7 +8,7 @@ import { nearestPlot } from './gardener.js';
 const ink = '#382d25';
 const cream = '#fff0ce';
 const gold = '#f0c579';
-const soil = ['#ad714d', '#986043', '#824e3a', '#663f33'];
+const soil = ['#c99a67', '#a9764e', '#7d4f38', '#4e3229'];
 
 function box(c, x, y, w, h, color, radius = 0) {
   c.beginPath();
@@ -90,7 +90,7 @@ function calendar(c, state) {
     }
   }
   line(c, [[731, 23], [731, 84]], '#677057');
-  weatherIcon(c, 754, 40, raining || next !== null);
+  weatherIcon(c, 754, 40, raining);
   label(c, raining ? 'RAIN TODAY' : next ? 'RAIN IN ' + next + (next === 1 ? ' DAY' : ' DAYS') : 'CLEAR AHEAD',
     774, 40, 11, cream);
   label(c, 'NEXT RAIN FORECAST', 744, 69, 10, '#b8c2a8');
@@ -191,7 +191,7 @@ function scenery(c, state) {
       cropArt(c, plot.plant.id, stage(plot.plant), x, y + 5, 1.05);
     }
     for (let i = 0; i < 3; i++) {
-      oval(c, x + 20 + i * 4, y + 16, 1.4, 1.4, i < plot.moisture ? '#a2d4d0' : '#3f2d2c80');
+      oval(c, x + 18 + i * 6, y + 16, 2.3, 2.3, i < plot.moisture ? '#aee8e2' : '#2e201c99');
     }
   }
   buildings(c);
@@ -236,10 +236,24 @@ function gardener(c, state) {
   oval(c, x, y - 34, 14, 3.5, '#f3d292');
   oval(c, x + face * 12, y - 12, 4, 4, '#e6b189');
   if (state.tool === 1) {
-    box(c, x + face * 15 - 6, y - 12, 12, 9, '#83b6be', 2);
-    line(c, [[x + face * 18, y - 6], [x + face * 24, y - 13]], '#83b6be', 3);
+    // Watering can, drawn large enough to read at contact-sheet size:
+    // a teal body with a handle arc and a long spout, held out in front.
+    box(c, x + face * 13 - 10, y - 16, 20, 14, '#6fa8b3', 3);
+    box(c, x + face * 13 - 10, y - 16, 20, 5, '#8fc3cc', 3);
+    line(c, [[x + face * 4, y - 15], [x + face * 2, y - 22], [x + face * 12, y - 21]], '#6fa8b3', 3);
+    line(c, [[x + face * 21, y - 8], [x + face * 31, y - 16]], '#6fa8b3', 5);
+    oval(c, x + face * 32, y - 17, 3.4, 2.4, '#55828c', face * 0.6);
   } else if (state.tool === 0) {
     box(c, x + face * 14 - 4, y - 13, 8, 9, '#f2d598', 2);
+  }
+  // A frozen watering pose (screenshot scenes) keeps the droplet arc on
+  // screen instead of relying on the 0.85s live effect window.
+  if (state.pose?.action === 'water' && state.tool === 1) {
+    for (let i = 0; i < 7; i++) {
+      const t = (i + 1) / 8;
+      drop(c, x + face * 31 + (state.pose.x - x - face * 31) * t + i * 1.3,
+        y - 17 + (state.pose.y - y + 17) * t - Math.sin(Math.PI * t) * 14, 3.2, '#a8e0da');
+    }
   }
   const effect = state.effect;
   if (!effect || state.clock - effect.start > 0.85) return;
@@ -353,14 +367,20 @@ function result(c, state) {
       cropArt(c, id, 'mature', x, 278, 0.54);
       label(c, '×' + harvest[id], x, 298, 11, ink, { align: 'center' });
     }
+    // The plaque must add up: for the final festival show the season-spanning
+    // totals, so Coins + Variety + Pumpkin equals the Score beside them.
+    const variety = overlay.final
+      ? state.festivals.reduce((sum, item) => sum + item.variety, 0) : festival.variety;
+    const pumpkins = overlay.final
+      ? state.festivals.reduce((sum, item) => sum + item.pumpkins, 0) : festival.pumpkins;
     label(c, 'Coins  ' + state.inventory.coins, 183, 321, 13);
-    label(c, 'Variety bonus  +' + festival.variety, 183, 343, 13);
-    label(c, 'Pumpkin bonus  +' + festival.pumpkins, 183, 365, 13);
+    label(c, 'Variety bonus  +' + variety, 183, 343, 13);
+    label(c, 'Pumpkin bonus  +' + pumpkins, 183, 365, 13);
     label(c, 'Score  ' + scoreOf(state), 508, 332, 13, ink, { align: 'right' });
   }
   box(c, 256, 380, 181, 42, '#56674d', 5);
-  label(c, overlay.final ? 'GRADE ' + gradeOf(scoreOf(state)) : 'Continue  ↵',
-    346, 402, 16, cream, { align: 'center' });
+  label(c, overlay.final ? 'GRADE ' + gradeOf(scoreOf(state)) + ' — Play again  ↵' : 'Continue  ↵',
+    346, 402, 14, cream, { align: 'center' });
 }
 
 export function draw(c, state) {

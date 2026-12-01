@@ -19,7 +19,7 @@ if (shot) {
   draw(context, state);
   window.__SHOT_READY__ = true;
 } else {
-  bindInput(canvas, state, keys);
+  bindInput(canvas, state, keys, () => location.reload());
   let last = performance.now();
   function frame(now) {
     const delta = Math.min((now - last) / 1000, 0.05);

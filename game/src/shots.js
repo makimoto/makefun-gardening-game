@@ -47,19 +47,24 @@ export function replayShot(name, seed) {
   plant('pumpkin', 2, 10, 20, 21);
   until(5);
   harvest(12, 18, 22);
+  // Shared trunk: every scene continues THIS timeline, so seed pouch, basket
+  // and coin counts can only move one way between screenshots in date order.
+  plant('radish', 0, 4, 17);
   if (name === 'cover') {
-    plant('radish', 0, 4, 17);
     act(14, 1);
+    const plot = state.plots[14];
+    state.pose = { action: 'water', x: plot.x, y: plot.y };
   } else {
     until(13);
     harvest(1, 3, 7, 9, 15, 16, 19, 20);
+    harvest(0, 4, 17);
     sell(state);
     until(14);
     plant('tomato', 1, 3, 6, 15);
     plant('herb', 0, 5, 7, 17, 23);
+    until(15);
+    plant('pumpkin', 13);
     if (name === 'planting') {
-      until(15);
-      plant('pumpkin', 13);
       state.seedPanel = true;
     } else {
       until(22);

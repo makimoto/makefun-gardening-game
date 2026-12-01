@@ -6,7 +6,7 @@ import { CROP_IDS } from './crops.js';
 import { nearestPlot } from './gardener.js';
 import { blip } from './audio.js';
 
-export function bindInput(canvas, state, keys) {
+export function bindInput(canvas, state, keys, onRestart = () => {}) {
   const moveKeys = ['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright'];
   const use = plot => blip(tend(state, plot));
   const setTool = index => {
@@ -20,6 +20,7 @@ export function bindInput(canvas, state, keys) {
     if (moveKeys.includes(key)) keys.add(key);
     if (event.repeat) return;
     if (state.overlay) {
+      if (state.overlay.final) { if ([' ', 'e', 'enter', 'n'].includes(key)) onRestart(); return; }
       if ([' ', 'e', 'enter', 'n'].includes(key)) continueDay(state);
       return;
     }
@@ -44,7 +45,9 @@ export function bindInput(canvas, state, keys) {
     const x = (event.clientX - box.left) * WIDTH / box.width;
     const y = (event.clientY - box.top) * HEIGHT / box.height;
     if (state.overlay) {
-      if (contains({ x: 256, y: 380, w: 181, h: 42 }, x, y)) continueDay(state);
+      if (contains({ x: 256, y: 380, w: 181, h: 42 }, x, y)) {
+        if (state.overlay.final) onRestart(); else continueDay(state);
+      }
       return;
     }
     if (contains(SELL_BUTTON, x, y) || contains(MARKET, x, y)) { sell(state); return; }
