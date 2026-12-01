@@ -331,7 +331,7 @@ function seedPanel(c, state) {
     if (state.crop === id) box(c, x + 6, row, w - 12, 21, '#d9bc80', 4);
     cropArt(c, id, 'mature', x + 22, row + 15, 0.48);
     label(c, CROPS[id].name, x + 41, row + 11, 12);
-    label(c, CROPS[id].days + 'd · ' + CROPS[id].price + 'c ea',
+    label(c, CROPS[id].days + 'd · ' + seedPrice(id) + 'c ea',
       x + w - 14, row + 11, 11, ink, { align: 'right' });
   }
 }

@@ -13,7 +13,7 @@ Tend 24 plots over 42 days in a canvas gardening game for make.fun. Run `node se
 3. Use Hands to pick ripe crops. Sell the basket at the market before sleeping on the final day to add its value to your score.
 4. Sleep and confirm the dawn summary to start the next day. Each season lasts 14 days. Festivals add 12 points per crop type harvested that season and the Autumn festival adds 8 points per pumpkin harvested in Autumn. The final grade uses coins plus all festival points.
 
-Restock one seed at a time with market coins. Each seed costs its crop's sale price plus two coins. Purchases reduce the coin total used for scoring.
+Restock one seed at a time with market coins. Each seed costs the same as its crop's sale price. Purchases reduce the coin total used for scoring.
 
 | Control | Action |
 | --- | --- |
