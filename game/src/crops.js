@@ -6,7 +6,7 @@ export const CROPS = {
 };
 export const CROP_IDS = Object.keys(CROPS);
 
-export const seedPrice = id => CROPS[id].price + 2;
+export const seedPrice = id => CROPS[id].price;
 
 export function stage(plant) {
   if (!plant) return 'empty';

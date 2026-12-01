@@ -62,13 +62,18 @@ export function bindInput(canvas, state, keys, onRestart = () => {}) {
       return;
     }
     for (const [index, id] of CROP_IDS.entries()) {
-      if (contains({ ...SEED_ROWS, y: SEED_ROWS.y + index * SEED_ROWS.h }, x, y)
-          || (state.seedPanel && contains({
-            x: SEED_PANEL.x, y: SEED_PANEL.firstRow + index * SEED_PANEL.rowHeight,
-            w: SEED_PANEL.w, h: SEED_PANEL.rowHeight,
-          }, x, y))) {
+      const inPouch = contains({ ...SEED_ROWS, y: SEED_ROWS.y + index * SEED_ROWS.h }, x, y);
+      const inPanel = state.seedPanel && contains({
+        x: SEED_PANEL.x, y: SEED_PANEL.firstRow + index * SEED_PANEL.rowHeight,
+        w: SEED_PANEL.w, h: SEED_PANEL.rowHeight,
+      }, x, y);
+      if (inPouch || inPanel) {
+        // Clicking a row SELECTS the crop (free). Buying is a separate,
+        // deliberate act: click the row's BUY price zone, or press Enter
+        // with the seed panel open (Antigravity round-2 critical).
         selectCrop(state, id);
-        buy(id);
+        const buyZone = inPanel ? x >= SEED_PANEL.x + SEED_PANEL.w - 70 : x >= 838 && x <= 900;
+        if (buyZone) buy(id);
         return;
       }
     }

@@ -258,11 +258,12 @@ function gardener(c, state) {
   const effect = state.effect;
   if (!effect || state.clock - effect.start > 0.85) return;
   if (effect.action === 'water') {
+    if (state.pose?.action === 'water') return; // pose already draws the arc
     if (state.tool !== 1 || Math.hypot(effect.x - x, effect.y - y) > 100) return;
     for (let i = 0; i < 6; i++) {
       const t = (i + 1) / 7;
-      drop(c, x + face * 23 + (effect.x - x - face * 23) * t + i * 1.1,
-        y - 13 + (effect.y - y + 13) * t - Math.sin(Math.PI * t) * 12, 2.6, '#b4e3dc');
+      drop(c, x + face * 32 + (effect.x - x - face * 32) * t + i * 1.1,
+        y - 17 + (effect.y - y + 17) * t - Math.sin(Math.PI * t) * 12, 2.6, '#b4e3dc');
     }
   } else {
     for (let i = 0; i < 5; i++) {
@@ -280,7 +281,7 @@ function rail(c, state) {
     box(c, 719, y, 218, 145, i ? '#e8d4a7' : '#f2deb1', 6);
     box(c, 719, y, 218, 36, i ? '#ddc394' : '#e6c896', 6);
     label(c, i ? 'HARVEST BASKET' : 'SEED POUCH', 733, y + 18, 16, ink, { serif: true });
-    label(c, i ? 'QTY' : 'CLICK TO BUY', 921, y + 18, 9, '#705641', { align: 'right' });
+    label(c, i ? 'QTY' : 'PICK · BUY ▸', 921, y + 18, 9, '#705641', { align: 'right' });
     const counts = i ? state.inventory.basket : state.inventory.seeds;
     for (const [row, id] of CROP_IDS.entries()) {
       const baseline = (i ? 341 : SEED_ROWS.y) + row * 26 + 10;
@@ -324,13 +325,13 @@ function seedPanel(c, state) {
   box(c, x, y, w, h, '#fae5b8', 7);
   box(c, x, y, w, 36, '#e4c491', 7);
   label(c, 'Seeds', x + 13, y + 18, 17, ink, { serif: true });
-  label(c, 'CLICK OR ENTER TO BUY', x + w - 13, y + 19, 10, ink, { align: 'right' });
+  label(c, 'PICK · PRICE = BUY', x + w - 13, y + 19, 9, ink, { align: 'right' });
   for (const [index, id] of CROP_IDS.entries()) {
     const row = firstRow + index * rowHeight;
     if (state.crop === id) box(c, x + 6, row, w - 12, 21, '#d9bc80', 4);
     cropArt(c, id, 'mature', x + 22, row + 15, 0.48);
     label(c, CROPS[id].name, x + 41, row + 11, 12);
-    label(c, CROPS[id].days + 'd · sell ' + CROPS[id].price + 'c · buy ' + seedPrice(id) + 'c',
+    label(c, CROPS[id].days + 'd · ' + CROPS[id].price + 'c ea',
       x + w - 14, row + 11, 11, ink, { align: 'right' });
   }
 }
@@ -374,8 +375,8 @@ function result(c, state) {
     const variety = state.festivals.reduce((sum, item) => sum + item.variety, 0);
     const pumpkins = state.festivals.reduce((sum, item) => sum + item.pumpkins, 0);
     label(c, 'Coins  ' + state.inventory.coins, 183, 321, 13);
-    label(c, 'Variety bonus  +' + variety, 183, 343, 13);
-    label(c, 'Pumpkin bonus  +' + pumpkins, 183, 365, 13);
+    label(c, 'Total variety bonus  +' + variety, 183, 343, 13);
+    label(c, 'Total pumpkin bonus  +' + pumpkins, 183, 365, 13);
     label(c, 'Score  ' + scoreOf(state), 508, 332, 13, ink, { align: 'right' });
   }
   box(c, 256, 380, 181, 42, '#56674d', 5);

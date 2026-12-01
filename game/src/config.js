@@ -12,7 +12,7 @@ export const PLOT_HEIGHT = 47;
 export const COTTAGE = { x: 28, y: 487, w: 125, h: 66 };
 export const MARKET = { x: 527, y: 487, w: 132, h: 66 };
 export const SEED_ROWS = { x: 720, y: 185, w: 216, h: 26 };
-export const SEED_PANEL = { x: 429, y: 120, w: 291, h: 148, firstRow: 160, rowHeight: 24 };
+export const SEED_PANEL = { x: 429, y: 120, w: 262, h: 148, firstRow: 160, rowHeight: 24 };
 export const SELL_BUTTON = { x: 721, y: 489, w: 214, h: 33 };
 export const SLEEP_BUTTON = { x: 721, y: 530, w: 214, h: 33 };
 

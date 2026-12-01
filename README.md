@@ -23,7 +23,7 @@ Restock one seed at a time with market coins. Each seed costs its crop's sale pr
 | Q or 1 / 2 / 3 | Cycle tools or select Seeds / Watering Can / Hands |
 | R | Cycle the selected crop for free and open the seed panel |
 | Click the seed pouch header | Open or close the seed panel |
-| Click a crop row | Select the crop and buy one seed |
+| Click a crop row | Select the crop (click its BUY price, or Enter in the panel, to buy one seed) |
 | Enter with the seed panel open | Buy one seed of the selected crop |
 | B, Sell basket, or market stall | Sell the harvest basket |
 | N, Sleep until dawn, or cottage door | End the day |
@@ -33,9 +33,9 @@ Restock one seed at a time with market coins. Each seed costs its crop's sale pr
 
 | Crop | Growing nights | Sale price | Seed price | Growing notes |
 | --- | ---: | ---: | ---: | --- |
-| Radish | 3 | 4 coins | 6 coins | Grows at moisture 1 or higher |
-| Tomato | 6 | 10 coins | 12 coins | Needs moisture 2 or higher |
-| Pumpkin | 10 | 22 coins | 24 coins | Sow by day 4 of a season |
-| Herb | 4 | 6 coins | 8 coins | Grows back once after two moist nights |
+| Radish | 3 | 4 coins | 4 coins | Grows at moisture 1 or higher |
+| Tomato | 6 | 10 coins | 10 coins | Needs moisture 2 or higher |
+| Pumpkin | 10 | 22 coins | 22 coins | Sow by day 4 of a season |
+| Herb | 4 | 6 coins | 6 coins | Grows back once after two moist nights |
 
 MIT licensed. See [LICENSE](LICENSE).
