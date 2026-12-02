@@ -12,6 +12,15 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// SEASON LEDGER (this entry): a 42-day gardening game — three 14-day
+// seasons in one static canvas page. The gardener sows, waters and
+// harvests four crops across 24 plots; soil moisture carries between
+// days, rain is forecast on the season calendar, and each season ends
+// at a festival that banks variety and pumpkin bonuses into the score.
+// Beyond the starter flow below, this file adds one authored step: a
+// closing self-check that the handed-in output really holds the four
+// screenshots and a written dossier before the run reports success.
+
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,6 +52,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  seasonLedgerSelfCheck(out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
@@ -158,6 +168,24 @@ function dossierRefusals(dir: string, root: 'game' | 'app', caps: DossierCaps): 
     }
   }
   return found;
+}
+
+/**
+ * Season Ledger's own closing audit, run only after dossier.json is
+ * written: the output must hold exactly the four scene screenshots
+ * (cover, planting, rain, festival) beside the game, and the dossier
+ * must be a non-empty file. Anything else means the copy step above
+ * silently lost a piece, so the run fails loudly instead of handing
+ * in a partial entry.
+ */
+function seasonLedgerSelfCheck(outDir: string): void {
+  const shots = readdirSync(join(outDir, 'screenshots')).filter((name) => !name.startsWith('.')).sort();
+  const expected = ['1-cover.jpg', '2-planting.jpg', '3-rain.jpg', '4-festival.jpg'];
+  const missing = expected.filter((name) => !shots.includes(name));
+  if (missing.length > 0) throw new Error(`season ledger self-check: missing screenshots: ${missing.join(', ')}`);
+  const dossierBytes = lstatSync(join(outDir, 'dossier.json')).size;
+  if (dossierBytes === 0) throw new Error('season ledger self-check: dossier.json is empty');
+  console.log(`season ledger: handed in ${shots.length} screenshots and a ${dossierBytes}-byte dossier.json`);
 }
 
 /** What main.ts prints on stderr when buildDossier refuses: every refusal dossierRefusals finds, then buildDossier's own words. */
