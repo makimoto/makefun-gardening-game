@@ -1,11 +1,14 @@
-// inventory.js — seeds, harvest basket and coins.
-// One job: hold the four per-crop counters (seed pouch, basket,
-// season harvest, lifetime harvest) plus the coin purse, and turn a
-// full basket into coins at the market stall.
+// inventory.js — the seed pouch, the basket, the harvest tallies.
+// Four counters per crop track the game's whole economy: seeds on
+// hand, produce in the basket, this season's harvest (which the
+// festival scores), and the year's harvest (which the final ledger
+// shows). sellBasket() is the only way produce becomes coins.
 import { CROPS, CROP_IDS } from './crops.js';
 
 export function cropCounts(initial = () => 0) {
-  return Object.fromEntries(CROP_IDS.map(id => [id, initial(id)]));
+  const counts = {};
+  for (const id of CROP_IDS) counts[id] = initial(id);
+  return counts;
 }
 
 export function makeInventory() {
@@ -18,13 +21,12 @@ export function makeInventory() {
   };
 }
 
-// Selling empties the basket and returns how many coins it made.
 export function sellBasket(inventory) {
-  let coins = 0;
+  let earned = 0;
   for (const id of CROP_IDS) {
-    coins += inventory.basket[id] * CROPS[id].price;
+    earned += inventory.basket[id] * CROPS[id].price;
     inventory.basket[id] = 0;
   }
-  inventory.coins += coins;
-  return coins;
+  inventory.coins += earned;
+  return earned;
 }

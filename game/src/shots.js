@@ -1,15 +1,15 @@
-// shots.js — the screenshot scenes, replayed through the real rules.
-// One job: for each of the four captured scenes, play ONE shared
-// timeline forward with the game's own actions (sow, water by sleeping
-// through nights, harvest, sell) and freeze at the scene's moment.
-// Because every scene continues the same trunk, the seed pouch, basket
-// and coin counts can only move one way between screenshots in date
-// order — no staged numbers, and a broken rule breaks the replay.
+// shots.js — screenshot scenes, replayed through the real rules.
+// Each of the four captured scenes plays ONE shared timeline forward
+// using the game's own actions — sow, water, sleep through nights,
+// harvest, sell — and freezes at its moment. Every scene continues the
+// same trunk, so seed pouch, basket and coin counts can only move one
+// way between screenshots in date order: nothing is staged, and any
+// broken rule breaks the replay loudly instead of posing for a photo.
 import { makeGarden } from './garden.js';
 import { continueDay, sleep } from './calendar.js';
 import { selectCrop, sell, tend } from './actions.js';
 
-const scenes = {
+const SCENE_TITLES = {
   cover: 'Spring watering',
   planting: 'Summer sowing',
   rain: 'Summer rain harvest',
@@ -17,93 +17,96 @@ const scenes = {
 };
 
 export function replayShot(name, seed) {
-  if (!Object.hasOwn(scenes, name)) return null;
+  if (!Object.hasOwn(SCENE_TITLES, name)) return null;
   const state = makeGarden(seed);
-  function act(index, tool) {
+
+  function tendAt(index, tool) {
     const plot = state.plots[index];
     state.tool = tool;
     state.player.x = plot.x - 39;
     state.player.y = plot.y + 23;
     state.player.dx = 1;
     state.player.dy = -0.4;
-    if (!tend(state, plot)) throw new Error('Shot replay: ' + state.message);
+    if (!tend(state, plot)) throw new Error(`Shot replay: ${state.message}`);
   }
-  function plant(id, ...indices) {
+  function sow(id, ...indices) {
     selectCrop(state, id);
-    for (const index of indices) act(index, 0);
+    indices.forEach(index => tendAt(index, 0));
   }
-  function until(date) {
+  function advanceTo(date) {
     while (state.date < date) {
-      for (const [index, plot] of state.plots.entries()) {
-        if (plot.plant && plot.moisture < 3) act(index, 1);
-      }
+      state.plots.forEach((plot, index) => {
+        if (plot.plant && plot.moisture < 3) tendAt(index, 1);
+      });
       sleep(state);
       continueDay(state);
     }
   }
-  function harvest(...indices) {
-    for (const index of indices) act(index, 2);
+  function pick(...indices) {
+    indices.forEach(index => tendAt(index, 2));
   }
-  // Spring trunk, shared by all four scenes.
-  plant('radish', 0, 1, 3, 6, 13);
-  plant('tomato', 7, 8, 9, 14, 15);
-  plant('herb', 12, 16, 18, 19, 22);
-  until(3);
-  harvest(0, 6);
+
+  // Spring trunk — shared by all four scenes.
+  sow('radish', 0, 1, 3, 6, 13);
+  sow('tomato', 7, 8, 9, 14, 15);
+  sow('herb', 12, 16, 18, 19, 22);
+  advanceTo(3);
+  pick(0, 6);
   sell(state);
-  harvest(13);
-  plant('pumpkin', 2, 10, 20, 21);
-  until(5);
-  harvest(12, 18, 22);
-  plant('radish', 0, 4, 17);
+  pick(13);
+  sow('pumpkin', 2, 10, 20, 21);
+  advanceTo(5);
+  pick(12, 18, 22);
+  sow('radish', 0, 4, 17);
+
   if (name === 'cover') {
-    // The cover freezes mid-watering, droplet arc held by the pose.
-    act(14, 1);
+    // Freeze mid-watering: the pose holds the droplet arc on screen.
+    tendAt(14, 1);
     const plot = state.plots[14];
     state.pose = { action: 'water', x: plot.x, y: plot.y };
   } else {
-    until(13);
-    harvest(1, 3, 7, 9, 15, 16, 19, 20);
-    harvest(0, 4, 17);
+    advanceTo(13);
+    pick(1, 3, 7, 9, 15, 16, 19, 20);
+    pick(0, 4, 17);
     sell(state);
-    until(14);
-    plant('tomato', 1, 3, 6, 15);
-    plant('herb', 0, 5, 7, 17, 23);
-    until(15);
-    plant('pumpkin', 13);
+    advanceTo(14);
+    sow('tomato', 1, 3, 6, 15);
+    sow('herb', 0, 5, 7, 17, 23);
+    advanceTo(15);
+    sow('pumpkin', 13);
     if (name === 'planting') {
       state.seedPanel = true;
     } else {
-      // Mid-season beat: sell a herb cut and sow radish, so coins, score
-      // and pouch counts visibly move between the planting and rain
-      // frames (AWS Quick: identical numbers over 7 days read as staged).
-      until(19);
-      harvest(5, 23);
+      // Mid-season beat: a herb cut is sold and radish sown, so coins,
+      // score and pouch counts visibly move between the planting and
+      // rain frames (AWS Quick: identical numbers over 7 days staged).
+      advanceTo(19);
+      pick(5, 23);
       sell(state);
-      plant('radish', 4, 20);
-      until(22);
-      harvest(6);
+      sow('radish', 4, 20);
+      advanceTo(22);
+      pick(6);
       if (name === 'festival') {
-        harvest(0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 15, 17, 18, 20, 22, 23);
+        pick(0, 1, 3, 4, 5, 7, 8, 10, 12, 14, 15, 17, 18, 20, 22, 23);
         sell(state);
-        until(27);
-        harvest(0, 7, 16, 17);
+        advanceTo(27);
+        pick(0, 7, 16, 17);
         sell(state);
-        until(28);
-        plant('radish', 0, 3, 6, 9);
-        plant('tomato', 4, 7, 15);
-        plant('herb', 12, 16, 18);
-        plant('pumpkin', 5, 11, 20, 23);
-        until(38);
-        harvest(0, 3, 4, 6, 7, 9, 12, 15, 16, 18, 20);
+        advanceTo(28);
+        sow('radish', 0, 3, 6, 9);
+        sow('tomato', 4, 7, 15);
+        sow('herb', 12, 16, 18);
+        sow('pumpkin', 5, 11, 20, 23);
+        advanceTo(38);
+        pick(0, 3, 4, 6, 7, 9, 12, 15, 16, 18, 20);
         sell(state);
-        plant('radish', 0, 3, 6, 9);
-        until(41);
-        harvest(6, 12);
+        sow('radish', 0, 3, 6, 9);
+        advanceTo(41);
+        pick(6, 12);
         sleep(state);
       }
     }
   }
   state.frozen = true;
-  return { state, title: 'Season Ledger · ' + scenes[name] };
+  return { state, title: `Season Ledger · ${SCENE_TITLES[name]}` };
 }

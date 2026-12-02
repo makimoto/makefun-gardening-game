@@ -1,10 +1,12 @@
-// input.js — keyboard and pointer controls.
-// One job: translate keys and clicks into game actions. WASD/arrows
-// walk, Space/E tends the faced plot, Q or 1-3 switches tool, R cycles
-// the crop, B sells, N sleeps, Enter buys the selected seed while the
-// seed panel is open. Clicking a plot walks the gardener over and
-// tends it on arrival; clicking a seed row only SELECTS the crop —
-// buying is the separate, deliberate click on its BUY price zone.
+// input.js — keyboard and pointer controls, bound once at boot.
+// Keys: WASD/arrows walk · Space/E tend the faced plot · Q or 1-3 pick
+// a tool · R cycle the crop · Enter buy the selected seed (panel open)
+// · B sell the basket · N sleep. Clicks: the sell and sleep buttons,
+// the cottage and market, the seed pouch header (toggles the panel),
+// seed rows, the tool bar, and the garden itself — clicking a plot
+// walks the gardener over and tends it on arrival. A seed-row click
+// only SELECTS its crop; spending coins takes the deliberate second
+// target, the row's BUY price zone, so selection is always free.
 import { COTTAGE, MARKET, PLOT_WIDTH, PLOT_HEIGHT, SEED_ROWS, SEED_PANEL,
   SELL_BUTTON, SLEEP_BUTTON, TOOLS, WIDTH, HEIGHT, contains } from './config.js';
 import { continueDay, sleep } from './calendar.js';
@@ -13,51 +15,59 @@ import { CROP_IDS } from './crops.js';
 import { nearestPlot } from './gardener.js';
 import { blip } from './audio.js';
 
+const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright'];
+const CONFIRM_KEYS = [' ', 'e', 'enter', 'n'];
+
 export function bindInput(canvas, state, keys, onRestart = () => {}) {
-  const moveKeys = ['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright'];
-  const use = plot => blip(tend(state, plot));
-  const buy = id => {
+  const tendAndBlip = plot => blip(tend(state, plot));
+  const buyOrError = id => {
     if (!buySeed(state, id)) blip('error');
   };
-  const setTool = index => {
+  const chooseTool = index => {
     state.tool = index;
     state.seedPanel = index === 0;
   };
+
   window.addEventListener('keydown', event => {
     const key = event.key.toLowerCase();
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (moveKeys.includes(key) || key === ' ') event.preventDefault();
-    if (moveKeys.includes(key)) keys.add(key);
+    if (MOVE_KEYS.includes(key) || key === ' ') event.preventDefault();
+    if (MOVE_KEYS.includes(key)) keys.add(key);
     if (event.repeat) return;
     if (state.overlay) {
-      if (state.overlay.final) { if ([' ', 'e', 'enter', 'n'].includes(key)) onRestart(); return; }
-      if ([' ', 'e', 'enter', 'n'].includes(key)) continueDay(state);
+      if (!CONFIRM_KEYS.includes(key)) return;
+      if (state.overlay.final) onRestart();
+      else continueDay(state);
       return;
     }
     if (key === 'escape') state.seedPanel = false;
-    if (key === 'enter' && state.seedPanel) buy(state.crop);
-    if (key === 'q') setTool((state.tool + 1) % TOOLS.length);
-    if (['1', '2', '3'].includes(key)) setTool(Number(key) - 1);
+    if (key === 'enter' && state.seedPanel) buyOrError(state.crop);
+    if (key === 'q') chooseTool((state.tool + 1) % TOOLS.length);
+    if (['1', '2', '3'].includes(key)) chooseTool(Number(key) - 1);
     if (key === 'r') {
-      selectCrop(state, CROP_IDS[(CROP_IDS.indexOf(state.crop) + 1) % CROP_IDS.length]);
+      const next = CROP_IDS[(CROP_IDS.indexOf(state.crop) + 1) % CROP_IDS.length];
+      selectCrop(state, next);
       state.seedPanel = true;
     }
     if (key === 'b') sell(state);
     if (key === 'n') sleep(state);
     if (key === 'e' || key === ' ') {
       state.player.target = null;
-      use(nearestPlot(state));
+      tendAndBlip(nearestPlot(state));
     }
   });
   window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
   window.addEventListener('blur', () => keys.clear());
+
   canvas.addEventListener('pointerdown', event => {
     const box = canvas.getBoundingClientRect();
     const x = (event.clientX - box.left) * WIDTH / box.width;
     const y = (event.clientY - box.top) * HEIGHT / box.height;
     if (state.overlay) {
-      if (contains({ x: 256, y: 380, w: 181, h: 42 }, x, y)) {
-        if (state.overlay.final) onRestart(); else continueDay(state);
+      const hitContinue = contains({ x: 256, y: 380, w: 181, h: 42 }, x, y);
+      if (hitContinue) {
+        if (state.overlay.final) onRestart();
+        else continueDay(state);
       }
       return;
     }
@@ -68,38 +78,49 @@ export function bindInput(canvas, state, keys, onRestart = () => {}) {
       state.seedPanel = !state.seedPanel;
       return;
     }
-    for (const [index, id] of CROP_IDS.entries()) {
-      const inPouch = contains({ ...SEED_ROWS, y: SEED_ROWS.y + index * SEED_ROWS.h }, x, y);
-      const inPanel = state.seedPanel && contains({
-        x: SEED_PANEL.x, y: SEED_PANEL.firstRow + index * SEED_PANEL.rowHeight,
-        w: SEED_PANEL.w, h: SEED_PANEL.rowHeight,
-      }, x, y);
-      if (inPouch || inPanel) {
-        // Row click = select only (free). The BUY price zone — or Enter
-        // with the panel open — is the one place a click spends coins.
-        selectCrop(state, id);
-        const buyZone = inPanel ? x >= SEED_PANEL.x + SEED_PANEL.w - 70 : x >= 838 && x <= 900;
-        if (buyZone) buy(id);
-        return;
-      }
+    const rowHit = seedRowAt(state, x, y);
+    if (rowHit) {
+      selectCrop(state, rowHit.id);
+      if (rowHit.inBuyZone) buyOrError(rowHit.id);
+      return;
     }
     if (state.seedPanel && contains(SEED_PANEL, x, y)) {
       state.seedPanel = false;
       return;
     }
     if (y >= 554 && y <= 589 && x >= 36 && x <= 409) {
-      setTool(Math.min(2, Math.floor((x - 36) / 124)));
+      chooseTool(Math.min(2, Math.floor((x - 36) / 124)));
       return;
     }
     if (x > 678 || x < 18 || y < 124 || y > 545) return;
-    const plot = state.plots.find(plot => Math.abs(plot.x - x) <= PLOT_WIDTH / 2
-      && Math.abs(plot.y - y) <= PLOT_HEIGHT / 2);
+    const plot = state.plots.find(p => Math.abs(p.x - x) <= PLOT_WIDTH / 2
+      && Math.abs(p.y - y) <= PLOT_HEIGHT / 2);
     state.player.target = plot
       ? { x: plot.x - 24, y: plot.y + 23, arrive: () => {
         state.player.dx = 1;
         state.player.dy = -0.4;
-        use(plot);
+        tendAndBlip(plot);
       } }
       : { x, y, arrive: () => {} };
   });
+}
+
+// Which seed row (pouch or open panel) a point falls in, and whether
+// the point is on that row's BUY price zone rather than its name.
+function seedRowAt(state, x, y) {
+  for (const [index, id] of CROP_IDS.entries()) {
+    const inPouch = contains({ ...SEED_ROWS, y: SEED_ROWS.y + index * SEED_ROWS.h }, x, y);
+    const inPanel = state.seedPanel && contains({
+      x: SEED_PANEL.x,
+      y: SEED_PANEL.firstRow + index * SEED_PANEL.rowHeight,
+      w: SEED_PANEL.w,
+      h: SEED_PANEL.rowHeight,
+    }, x, y);
+    if (!inPouch && !inPanel) continue;
+    const inBuyZone = inPanel
+      ? x >= SEED_PANEL.x + SEED_PANEL.w - 70
+      : x >= 838 && x <= 900;
+    return { id, inBuyZone };
+  }
+  return null;
 }
