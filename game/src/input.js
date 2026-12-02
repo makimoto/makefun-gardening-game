@@ -1,3 +1,10 @@
+// input.js — keyboard and pointer controls.
+// One job: translate keys and clicks into game actions. WASD/arrows
+// walk, Space/E tends the faced plot, Q or 1-3 switches tool, R cycles
+// the crop, B sells, N sleeps, Enter buys the selected seed while the
+// seed panel is open. Clicking a plot walks the gardener over and
+// tends it on arrival; clicking a seed row only SELECTS the crop —
+// buying is the separate, deliberate click on its BUY price zone.
 import { COTTAGE, MARKET, PLOT_WIDTH, PLOT_HEIGHT, SEED_ROWS, SEED_PANEL,
   SELL_BUTTON, SLEEP_BUTTON, TOOLS, WIDTH, HEIGHT, contains } from './config.js';
 import { continueDay, sleep } from './calendar.js';
@@ -68,9 +75,8 @@ export function bindInput(canvas, state, keys, onRestart = () => {}) {
         w: SEED_PANEL.w, h: SEED_PANEL.rowHeight,
       }, x, y);
       if (inPouch || inPanel) {
-        // Clicking a row SELECTS the crop (free). Buying is a separate,
-        // deliberate act: click the row's BUY price zone, or press Enter
-        // with the seed panel open (Antigravity round-2 critical).
+        // Row click = select only (free). The BUY price zone — or Enter
+        // with the panel open — is the one place a click spends coins.
         selectCrop(state, id);
         const buyZone = inPanel ? x >= SEED_PANEL.x + SEED_PANEL.w - 70 : x >= 838 && x <= 900;
         if (buyZone) buy(id);

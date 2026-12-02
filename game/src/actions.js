@@ -1,3 +1,9 @@
+// actions.js — what the gardener's hands actually do.
+// One job: the three tool actions on a plot (sow with Seeds, water
+// with the Watering Can, pick with Hands), plus selling the basket,
+// selecting a crop, and buying a single seed back at its sale price.
+// Every rule that can refuse an action — late pumpkins, winter
+// cutoff, empty pockets, immature crops — is enforced here.
 import { DAYS, SEASONS } from './config.js';
 import { CROPS, seedPrice, stage } from './crops.js';
 import { dayOf } from './calendar.js';
@@ -31,6 +37,7 @@ export function tend(state, plot) {
     inventory.harvested[id]++;
     inventory.seasonal[id]++;
     if (CROPS[id].regrows && !regrown) {
+      // Herbs come back once: the plant stays, reset to a young age.
       plot.plant.age = 2;
       plot.plant.regrown = true;
     } else {

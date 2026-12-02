@@ -1,3 +1,7 @@
+// garden.js — assembling a fresh game state.
+// One job: build the 24 plots (4 beds of 6) with their screen
+// positions, place the gardener, stock the inventory, roll the year's
+// weather and apply the first morning's rain, if any.
 import { BEDS, PLOT_WIDTH, PLOT_HEIGHT } from './config.js';
 import { makeInventory } from './inventory.js';
 import { makeGardener } from './gardener.js';

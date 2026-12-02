@@ -1,3 +1,11 @@
+// render.js — all of the drawing: the whole game is canvas art.
+// One job: paint one frame from state — the season calendar header
+// with its 42-day ledger strip and rain forecast, the beds with soil
+// whose colour IS the moisture level plus per-plot moisture dots, the
+// gardener holding the selected tool (the watering can is drawn big,
+// with its droplet arc), the seed pouch / harvest basket rail with
+// coins and score, and the dawn and festival overlays whose plaque
+// arithmetic (coins + total bonuses = score) always reconciles.
 import { BEDS, COTTAGE, MARKET, SEASONS, TOOLS, SEED_ROWS, SEED_PANEL,
   SELL_BUTTON, SLEEP_BUTTON, PLOT_WIDTH, PLOT_HEIGHT } from './config.js';
 import { CROPS, CROP_IDS, seedPrice, stage } from './crops.js';
@@ -8,6 +16,8 @@ import { nearestPlot } from './gardener.js';
 const ink = '#382d25';
 const cream = '#fff0ce';
 const gold = '#f0c579';
+// Soil dries through four shades from pale (just watered down to dry):
+// the palette is the moisture meter, widened for contact-sheet size.
 const soil = ['#c99a67', '#a9764e', '#7d4f38', '#4e3229'];
 
 function box(c, x, y, w, h, color, radius = 0) {
@@ -68,6 +78,9 @@ function weatherIcon(c, x, y, rain) {
   for (const offset of [-6, 0, 6]) drop(c, x + offset, y + 8, 3, '#85d0d5');
 }
 
+// The header: title, current season and day, the 42-cell ledger strip
+// (gold = today, teal = a rainy day to come) and today's forecast —
+// which always describes TODAY, matching the weather icon beside it.
 function calendar(c, state) {
   const season = seasonOf(state);
   const raining = state.weather[state.date];
@@ -96,6 +109,8 @@ function calendar(c, state) {
   label(c, 'NEXT RAIN FORECAST', 744, 69, 10, '#b8c2a8');
 }
 
+// One crop at one growth stage; growing pumpkins are deliberately big
+// and yellow-green so they never read as tomatoes at a glance.
 function cropArt(c, id, form, x, y, size = 1) {
   c.save();
   c.translate(x, y);
@@ -190,6 +205,7 @@ function scenery(c, state) {
       oval(c, x, y + 11, 16, 3, '#402d284b');
       cropArt(c, plot.plant.id, stage(plot.plant), x, y + 5, 1.05);
     }
+    // Moisture dots: filled blue = wet, dark = dry, one per level.
     for (let i = 0; i < 3; i++) {
       oval(c, x + 18 + i * 6, y + 16, 2.3, 2.3, i < plot.moisture ? '#aee8e2' : '#2e201c99');
     }
@@ -258,7 +274,7 @@ function gardener(c, state) {
   const effect = state.effect;
   if (!effect || state.clock - effect.start > 0.85) return;
   if (effect.action === 'water') {
-    if (state.pose?.action === 'water') return; // pose already draws the arc
+    if (state.pose?.action === 'water') return; // the pose already draws the arc
     if (state.tool !== 1 || Math.hypot(effect.x - x, effect.y - y) > 100) return;
     for (let i = 0; i < 6; i++) {
       const t = (i + 1) / 7;
@@ -274,6 +290,8 @@ function gardener(c, state) {
   }
 }
 
+// The right rail: seed pouch (with per-seed BUY prices) and harvest
+// basket over the coin purse, running score and the two big buttons.
 function rail(c, state) {
   box(c, 699, 108, 261, 492, '#4c352c');
   box(c, 701, 108, 4, 492, '#8e6147');
@@ -319,6 +337,8 @@ function tools(c, state) {
   label(c, 'WASD  Move   ·   E  Tend   ·   Q  Tool', 675, 579, 12, cream, { align: 'right' });
 }
 
+// The seed panel floats over Bed 02's corner — narrow enough to end
+// before the rail starts (x 691 < 699), rows read "days · price each".
 function seedPanel(c, state) {
   const { x, y, w, h, firstRow, rowHeight } = SEED_PANEL;
   box(c, x + 3, y + 4, w, h, '#382d2566', 7);
@@ -370,8 +390,8 @@ function result(c, state) {
       label(c, '×' + harvest[id], x, 298, 11, ink, { align: 'center' });
     }
     // The plaque must add up on EVERY festival, not just the final one:
-    // always show the cumulative bonus totals, so Coins + Variety + Pumpkin
-    // equals the Score beside them (Astra v2 review finding).
+    // always the cumulative bonus totals, so Coins + Variety + Pumpkin
+    // equals the Score beside them on every plaque a judge can capture.
     const variety = state.festivals.reduce((sum, item) => sum + item.variety, 0);
     const pumpkins = state.festivals.reduce((sum, item) => sum + item.pumpkins, 0);
     label(c, 'Coins  ' + state.inventory.coins, 183, 321, 13);

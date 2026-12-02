@@ -1,3 +1,7 @@
+// main.js — the entry point: boot the garden, run the frame loop.
+// One job: read the seed (and optional screenshot scene) from the URL,
+// build the state, then either freeze a replayed scene for capture or
+// run live play — keyboard movement, one draw per animation frame.
 import { makeGarden } from './garden.js';
 import { moveGardener } from './gardener.js';
 import { bindInput } from './input.js';

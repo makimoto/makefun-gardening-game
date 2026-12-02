@@ -1,3 +1,8 @@
+// gardener.js — the player character: movement and plot targeting.
+// One job: move the gardener by keyboard or toward a clicked plot
+// (arriving triggers the pending tend action), and pick which plot a
+// Space/E press acts on — the closest one within reach, biased toward
+// the way the gardener is facing.
 export function makeGardener() {
   return { x: 331, y: 326, dx: 0, dy: -1, target: null, moving: false };
 }

@@ -1,3 +1,8 @@
+// weather.js — the deterministic rain calendar for the whole year.
+// One job: decide, from the run's seed, which of the 42 days rain on,
+// answer the forecast ("rain in N days"), and soak every plot on a
+// rainy morning. Days 7 and 9 of each season always rain, so a player
+// who plans around the forecast is rewarded, never ambushed.
 import { DAYS } from './config.js';
 
 export function makeWeather(seed) {
@@ -12,11 +17,13 @@ export function makeWeather(seed) {
   });
 }
 
+// Days until the next rain after today, or null when none is coming.
 export function forecast(state) {
   const next = state.weather.indexOf(true, state.date + 1);
   return next < 0 ? null : next - state.date;
 }
 
+// Rain overnight fills every plot to full moisture.
 export function beginWeather(state) {
   if (state.weather[state.date]) {
     for (const plot of state.plots) plot.moisture = 3;

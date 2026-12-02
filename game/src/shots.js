@@ -1,3 +1,10 @@
+// shots.js — the screenshot scenes, replayed through the real rules.
+// One job: for each of the four captured scenes, play ONE shared
+// timeline forward with the game's own actions (sow, water by sleeping
+// through nights, harvest, sell) and freeze at the scene's moment.
+// Because every scene continues the same trunk, the seed pouch, basket
+// and coin counts can only move one way between screenshots in date
+// order — no staged numbers, and a broken rule breaks the replay.
 import { makeGarden } from './garden.js';
 import { continueDay, sleep } from './calendar.js';
 import { selectCrop, sell, tend } from './actions.js';
@@ -37,6 +44,7 @@ export function replayShot(name, seed) {
   function harvest(...indices) {
     for (const index of indices) act(index, 2);
   }
+  // Spring trunk, shared by all four scenes.
   plant('radish', 0, 1, 3, 6, 13);
   plant('tomato', 7, 8, 9, 14, 15);
   plant('herb', 12, 16, 18, 19, 22);
@@ -47,10 +55,9 @@ export function replayShot(name, seed) {
   plant('pumpkin', 2, 10, 20, 21);
   until(5);
   harvest(12, 18, 22);
-  // Shared trunk: every scene continues THIS timeline, so seed pouch, basket
-  // and coin counts can only move one way between screenshots in date order.
   plant('radish', 0, 4, 17);
   if (name === 'cover') {
+    // The cover freezes mid-watering, droplet arc held by the pose.
     act(14, 1);
     const plot = state.plots[14];
     state.pose = { action: 'water', x: plot.x, y: plot.y };
@@ -67,9 +74,9 @@ export function replayShot(name, seed) {
     if (name === 'planting') {
       state.seedPanel = true;
     } else {
-      // Mid-season beat: sell a herb cut and sow radish, so coins, score and
-      // pouch counts visibly move between the planting and rain frames
-      // (AWS Quick review: identical numbers across 7 days read as staged).
+      // Mid-season beat: sell a herb cut and sow radish, so coins, score
+      // and pouch counts visibly move between the planting and rain
+      // frames (AWS Quick: identical numbers over 7 days read as staged).
       until(19);
       harvest(5, 23);
       sell(state);

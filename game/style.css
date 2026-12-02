@@ -1,3 +1,6 @@
+/* Season Ledger page shell: center the 960x600 canvas on a dark
+   garden-green backdrop, scale it to the viewport, keep touch input
+   on the canvas from scrolling the page. */
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body { background: #252b24; color: #f6e8c5; }

@@ -1,3 +1,7 @@
+// audio.js — tiny WebAudio feedback blips, no audio files.
+// One job: a short two-tone chirp per action (plant, water, harvest,
+// error), created lazily on first use and silently skipped wherever
+// the browser refuses playback.
 let context;
 
 export function blip(action) {

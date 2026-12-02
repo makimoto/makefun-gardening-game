@@ -1,3 +1,9 @@
+// calendar.js — days, seasons, festivals and the score.
+// One job: advance time when the gardener sleeps. A normal night grows
+// every watered plant, dries un-rained soil by one, and rolls the
+// weather forward; the night after day 14 instead holds the season
+// festival, banking +12 per crop type harvested that season and, in
+// Autumn, +8 per pumpkin — the "season ledger" the game is named for.
 import { DAYS, SEASONS } from './config.js';
 import { grow } from './crops.js';
 import { cropCounts } from './inventory.js';
@@ -5,6 +11,8 @@ import { beginWeather } from './weather.js';
 
 export const dayOf = state => state.date % DAYS + 1;
 export const seasonOf = state => Math.floor(state.date / DAYS);
+// The score is always coins plus every festival bonus banked so far,
+// so the running total on screen never disagrees with the plaques.
 export const scoreOf = state => state.inventory.coins
   + state.festivals.reduce((sum, festival) => sum + festival.variety + festival.pumpkins, 0);
 
@@ -15,6 +23,8 @@ export function gradeOf(score) {
   return 'D';
 }
 
+// Sleeping ends the day: a festival overlay on a season's last night,
+// a dawn summary otherwise. The advance itself happens in continueDay.
 export function sleep(state) {
   if (state.overlay) return;
   state.seedPanel = false;
